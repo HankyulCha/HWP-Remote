@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert'), els={}
-function el(id){return els[id]??={value:'',selectedIndex:0,parentElement:{},focus(){},setAttribute(){},querySelector(){return {} }}}
+function el(id){return els[id]??={value:'',selectedIndex:0,parentElement:{},focus(){},setAttribute(){},toggleAttribute(){},querySelector(){return {} }}}
 global.document={getElementById:el,querySelector:el,querySelectorAll:s=>s==='nav button'?[1,2,3].map(el):[]}
 global.innerWidth=1000
 eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+`
