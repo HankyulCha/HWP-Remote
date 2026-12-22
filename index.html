@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>한글 옆 업무 리모컨</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#192943;font:14px/1.6 "Malgun Gothic",sans-serif;letter-spacing:-.4px}main,header>div{width:min(1100px,94%);margin:auto}header{background:white;border-bottom:1px solid #dee5ef}header>div,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header>div{height:76px}strong{font-size:19px;display:flex;align-items:center;gap:10px}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}strong svg{background:#2458db;color:white;padding:7px;border-radius:11px;width:37px;height:37px}
+button,select{cursor:pointer;background:white;color:#40526c;border:1px solid #d7dfeb;font:inherit;font-weight:bold;padding:9px 14px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover{filter:brightness(.95)}button:disabled{cursor:default;opacity:.48}nav,article{display:grid;gap:16px}nav{grid-template-columns:repeat(3,1fr);margin:26px 0 20px;gap:8px}nav button{padding:15px 0;font-size:16px}nav [aria-pressed=true],.primary{background:#2256d8;color:white;border-color:transparent}article{grid-template-columns:1fr 1fr}section{background:white;border:1px solid #dde4ef;border-radius:17px;padding:23px;box-shadow:0 4px 12px #21385606;display:flex;flex-direction:column;gap:16px;min-width:0}h2{margin:0;font-size:18px}small{color:#285bd9;background:#edf3ff;border-radius:6px;padding:4px 7px;margin-right:8px;font-size:13px}#sample{color:#2256d8;background:#eff5ff;border:0}p{margin:0;color:#5c6c84}textarea{resize:vertical;width:100%;min-height:280px;flex:1;background:#fafbfd;border:1px solid #d7dfeb;border-radius:10px;padding:16px;color:inherit;font:14px/1.9 "Malgun Gothic",sans-serif}textarea:focus{outline:2px solid #5986ed}textarea::placeholder{color:#72849e}#result{background:white}footer button{flex:1;height:48px}footer .primary{flex:2}label{display:flex;align-items:center;gap:8px;background:#fff5df;padding:12px;border-radius:9px;color:#795015}input{width:19px;height:19px;flex:none}aside{margin:20px 0;color:#526580;display:flex;gap:9px;align-items:center;flex-wrap:wrap}aside span{color:#137461;margin-left:auto}output{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#192943;color:white;padding:12px 20px;border-radius:10px;width:max-content;max-width:94%}[hidden],output:empty{display:none}
+@media(max-width:800px){article{grid-template-columns:1fr}section{padding:15px;gap:11px}textarea{min-height:175px}nav{margin:14px 0;gap:4px}nav button{flex-direction:column;font-size:13px;padding:9px 0;gap:3px}header>div{height:60px}button,select{padding:8px;font-size:13px}strong,h2{font-size:16px}aside span{margin:0}}
+</style>
+<header><div><strong data-i="0">한글 옆 업무 리모컨</strong><button id="reset" data-i="1">초기화</button></div></header>
+<main><nav><button data-i="2">부적합 보고서</button><button data-i="3">공개·차단 문안</button><button data-i="4">실태조사 요약</button></nav>
+<article><section><div class="row"><h2><small>01</small>자료 입력</h2><button id="sample" data-i="5">가상 예시 넣기</button></div>
+<p id="hint"></p><textarea aria-label="자료 입력" id="source" spellcheck="false" autocomplete="off"></textarea>
+<footer><button class="primary" id="run" data-i="6"><span></span></button></footer></section>
+<section><div class="row"><h2><small>02</small>작성 결과</h2><select id="mode" aria-label="결과 형식"><option>문서 초안</option><option>AI용 프롬프트</option></select></div>
+<p id="info"></p><textarea id="result" aria-label="작성 결과" readonly placeholder="자료를 입력하고 만들기를 누르면 여기에 결과가 표시됩니다."></textarea>
+<label hidden><input type="checkbox" id="check">최종 부적합 처리 여부는 담당자(사람)가 직접 확인·확정했습니다.</label>
+<footer><button id="save" data-i="7">TXT 저장</button><button id="copy" class="primary" data-i="8">복사하기</button></footer></section></article>
+<aside data-i="9">최종 부적합 처리는 담당자가 직접 확정합니다.<span>● 로컬 처리 · 외부 전송 및 자동 저장 없음</span></aside></main><output role="status"></output>
+<script>
+const samples=["[검사 건 ID] CASE-2026-001 (가상)\n[제품 구분] 해외직구 건강기능식품류 - 가상 제품 A (캡슐형)\n[검사 단계] 구매검사 → 전문시험검사기관 정밀검사\n[검출 내용] 반입차단 대상 의심 성분 X 검출 (가상 수치: 1회 섭취량 기준 0.00 mg)\n[참고 자료] 정밀검사 결과서 요약표(가상), 제품 외관 사진 메모(가상)\n[확인 필요 사항] 최종 부적합 처리 여부(부장 확인 대기)","[제품명] 가상 제품 A (제조국: 가상국)\n[주요 사유] 정밀검사 결과 반입차단 대상 성분 X 검출\n[조치 예정] 대국민 공개 및 국내 반입 차단 요청(최종 확정 후 진행)\n[소비자 안내 요지] 구매·섭취 주의 및 이상 사례 발생 시 신고 안내\n[연락처/URL] [실제 정보 미기재 - 배포 전 담당자 입력]","[조사 기간] 2026년 1월 ~ 12월 (가상 집계)\n[통관정보 요약] 상위 품목군: A군 42%, B군 28%, C군 18%, 기타 12% (가상)\n[온라인 설문 요약] 응답자 000명(가상), 구매 경로 집중도: 플랫폼1 55%, 플랫폼2 30%\n[소비자 피해사례 요약] 총 00건(가상), 주요 유형: 복용 후 불편 60%, 표기 불일치 25%, 기타 15%\n[목적] 차년도(2027년) 구매검사 우선 대상 선정 포인트 도출"]
+const paths=['M4 6h16M4 12h16M4 18h16M9 4v4m7 2v4m-9 2v4','M3 4v6h6M3 10a9 9 0 1 1 2 8','M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6','M3 9v6h5l12 5V4L8 9zM8 9v6l2 6H6l-2-6','M3 3v18h18M8 16v-5m5 5V5m5 11V8','M4 5h16v16H4zM9 3h6v5H9zM8 13h8m-8 4h5','M5 19L18 6m-6 0h6v6','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5','M8 8h13v13H8zM4 16H3V3h13v1','M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6']
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[e.dataset.i]+'"/></svg>'))
+const $=id=>document.getElementById(id),src=$('source'),res=$('result'),check=$('check'),mode=$('mode'),tabs=[...document.querySelectorAll('nav button')],states=samples.map(()=>({input:'',out:'',format:0}))
+let i=0,timer
+function say(t){clearTimeout(timer);document.querySelector('output').textContent=t;timer=setTimeout(()=>sayClear(),2600)}
+function sayClear(){document.querySelector('output').textContent=''}
+function locked(){return !res.value||i===1&&!check.checked}
+function sync(){
+ $('copy').disabled=$('save').disabled=locked()
+ check.disabled=!res.value
+ $('info').textContent=i===1?'복사·저장 전 아래 확인란을 체크하세요.':mode.selectedIndex?'외부 AI 사용 전 민감정보를 제거하세요.':'원자료와 대조하고 [확인 필요] 항목을 검토하세요.'
+ $('run').querySelector('span').textContent=(mode.selectedIndex?'프롬프트':['보고서 초안','안내 문안','조사 요약'][i])+' 만들기'
+}
+function clearResult(){res.value='';check.checked=false;sync()}
+function keys(){return samples[i].split(/\r?\n/).map(s=>s.split(']')[0]+']')}
+function show(n){
+ Object.assign(states[i],{input:src.value,out:res.value,format:mode.selectedIndex})
+ i=n;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ src.value=states[i].input;res.value=states[i].out;mode.selectedIndex=states[i].format
+ src.placeholder=keys().join('\n');check.parentElement.hidden=i!==1;check.checked=false
+ $('hint').textContent=['검사 자료','공개·차단 자료','조사 자료'][i]+'를 아래 항목별로 입력하세요. 익명 자료만 사용하세요.'
+ sync()
+}
+tabs.forEach((b,j)=>b.onclick=()=>show(j))
+src.oninput=mode.onchange=clearResult;check.onchange=sync
+$('reset').onclick=()=>{src.value='';mode.selectedIndex=0;clearResult();src.focus();say('현재 작업을 초기화했습니다.')}
+$('sample').onclick=()=>{if(src.value.trim()&&!confirm('현재 입력을 가상 예시로 바꿀까요?'))return;src.value=samples[i];clearResult()}
+function build(){
+ const k=keys(),map={},extra=[]
+ let active=''
+ for(const line of src.value.trim().split(/\r?\n/)){
+ const key=k.find(x=>line.trim().startsWith(x))
+ if(key)active=key
+ else if(line.trim().startsWith('['))active=''
+ if(active)map[active]=((map[active]||'')+'\n'+line.trim().slice(key?key.length:0)).trim()
+ else extra.push(line)
+ }
+ const v=k.map(x=>map[x]||'[확인 필요: '+x.slice(1,-1)+']')
+ const title=['부적합 검토 보고서','대국민 공개 및 반입 차단 안내','실태조사 결과 및 차년도 구매검사 검토'][i]
+ const appendix=extra.join('\n').trim()
+ const [a,b,c,d,e,f]=v
+ const body=[
+ '1. 검사 개요\n○ 관리 번호  '+a+'\n○ 검사 대상  '+b+'\n○ 검사 절차  '+c+'\n\n2. 검사 결과\n'+d+'\n\n3. 근거 자료\n'+e+'\n\n4. 결재 전 확인 사항\n'+f,
+ '다음 제품에 대한 검사 결과와 조치 계획을 안내드립니다.\n\n○ 대상 제품  '+a+'\n○ 안내 사유  '+b+'\n○ 조치 계획  '+c+'\n\n소비자 유의사항\n'+d+'\n\n문의 및 신고  '+e,
+ '■ 조사 목적\n'+e+'\n조사 기간  '+a+'\n\n■ 핵심 통계\n○ 통관 품목 분포  '+b+'\n○ 구매 경로 및 설문  '+c+'\n○ 피해 규모와 유형  '+d+'\n\n■ 차년도 대상 선정 시사점\n통관 비중이 큰 품목군과 설문상 주요 구매 경로를 교차해 후보를 추립니다. 피해 유형별 사례가 같은 품목에 집중되는지 확인한 뒤 우선순위를 검토합니다.\n[확인 필요: 품목별 구매 경로 및 피해사례 연결 자료]'
+ ][i]
+ return (mode.selectedIndex?'아래 자료만 사용해 '+title+' 초안을 작성하세요. 수치와 예정·확정 여부를 보존하고 누락된 사실은 [확인 필요: 항목명]으로 남기세요. 최종 판정은 내리지 마세요. '+['검사 경과와 근거를 구분하세요.','소비자가 이해하기 쉬운 존댓말로 작성하세요.','통계와 선정 제안을 구분하고 자료의 한계를 명시하세요.'][i]+'\n\n'+k.map((x,j)=>x+' '+v[j]).join('\n'):title+' (검토용 초안)\n\n'+body)+(appendix?'\n\n[미분류 원문 · 확인 필요]\n'+appendix:'')
+}
+$('run').onclick=()=>{clearResult();if(!src.value.trim()){src.focus();return say('자료를 입력하거나 가상 예시를 넣어 주세요.')}res.value=build();sync();if(innerWidth<=800)res.scrollIntoView({block:'center'})}
+res.oncopy=res.oncut=res.ondragstart=event=>{if(locked()){event.preventDefault();say('담당자 확인이 필요합니다.')}} 
+$('copy').onclick=async()=>{if(locked())return;try{await navigator.clipboard.writeText(res.value)}catch{if(locked())return;res.select();if(!document.execCommand('copy'))return say('선택된 내용을 Ctrl+C로 복사하세요.')}say('복사했습니다. 한글에 붙여넣으세요.')}
+$('save').onclick=()=>{if(locked())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',res.value],{type:'text/plain;charset=utf-8'}));a.download=tabs[i].textContent+'-'+mode.value+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+show(0)
+</script></html>
